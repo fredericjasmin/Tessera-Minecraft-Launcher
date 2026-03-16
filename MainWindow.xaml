@@ -1,0 +1,696 @@
+﻿<Window x:Class="TesseraLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tessera Launcher" Height="800" Width="1400"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize">
+    
+    <Window.Resources>
+        <!-- Paleta de colores moderna y elegante -->
+        <SolidColorBrush x:Key="DarkBackground" Color="#0d1117"/>
+        <SolidColorBrush x:Key="CardBackground" Color="#161b22"/>
+        <SolidColorBrush x:Key="SurfaceBackground" Color="#21262d"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#30363d"/>
+        <SolidColorBrush x:Key="AccentPrimary" Color="#58a6ff"/>
+        <SolidColorBrush x:Key="AccentSecondary" Color="#f85149"/>
+        <SolidColorBrush x:Key="AccentSuccess" Color="#3fb950"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#f0f6fc"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#8b949e"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#6e7681"/>
+        
+        <!-- Gradientes elegantes -->
+        <LinearGradientBrush x:Key="MainGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#0d1117" Offset="0"/>
+            <GradientStop Color="#161b22" Offset="0.7"/>
+            <GradientStop Color="#21262d" Offset="1"/>
+        </LinearGradientBrush>
+        
+        <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#58a6ff" Offset="0"/>
+            <GradientStop Color="#7c3aed" Offset="1"/>
+        </LinearGradientBrush>
+        
+        <LinearGradientBrush x:Key="SuccessGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#3fb950" Offset="0"/>
+            <GradientStop Color="#2ea043" Offset="1"/>
+        </LinearGradientBrush>
+        
+        <LinearGradientBrush x:Key="DangerGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#f85149" Offset="0"/>
+            <GradientStop Color="#da3633" Offset="1"/>
+        </LinearGradientBrush>
+        
+        <!-- Efectos visuales -->
+        <DropShadowEffect x:Key="SoftShadow" Color="#000000" BlurRadius="20" ShadowDepth="3" Opacity="0.4"/>
+        <DropShadowEffect x:Key="GlowEffect" Color="#58a6ff" BlurRadius="15" ShadowDepth="0" Opacity="0.7"/>
+        <DropShadowEffect x:Key="HoverShadow" Color="#000000" BlurRadius="30" ShadowDepth="5" Opacity="0.6"/>
+        
+        <!-- Estilo para botones premium -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentGradient}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="24,12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Border" Background="{TemplateBinding Background}" 
+                                CornerRadius="8" Effect="{StaticResource SoftShadow}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextBlock.FontWeight="{TemplateBinding FontWeight}"/>
+                            <Border.RenderTransform>
+                                <TranslateTransform/>
+                            </Border.RenderTransform>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Border" 
+                                                           Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
+                                                           To="-2" Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Border" 
+                                                           Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
+                                                           To="0" Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                                <Setter TargetName="Border" Property="Effect" Value="{StaticResource HoverShadow}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Border" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <TranslateTransform Y="1"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <!-- Estilo para botones secundarios -->
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource SurfaceBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Border" Background="{TemplateBinding Background}" 
+                                CornerRadius="8" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border.RenderTransform>
+                                <TranslateTransform/>
+                            </Border.RenderTransform>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Border" 
+                                                           Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
+                                                           To="-1" Duration="0:0:0.15"/>
+                                            <ColorAnimation Storyboard.TargetName="Border" 
+                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                          To="#21262d" Duration="0:0:0.15"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Border" 
+                                                           Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
+                                                           To="0" Duration="0:0:0.15"/>
+                                            <ColorAnimation Storyboard.TargetName="Border" 
+                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                          To="#21262d" Duration="0:0:0.15"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                <Setter TargetName="Border" Property="Effect" Value="{StaticResource SoftShadow}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <!-- Estilo para botón de peligro -->
+        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource DangerGradient}"/>
+        </Style>
+        
+        <!-- Estilo para ComboBox moderno -->
+        <Style x:Key="ModernComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Background" Value="{StaticResource SurfaceBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="Border" Background="{TemplateBinding Background}" 
+                                    BorderBrush="{TemplateBinding BorderBrush}" 
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8">
+                                <Grid>
+                                    <ToggleButton x:Name="ToggleButton" Background="Transparent" 
+                                                  BorderThickness="0" Focusable="false" 
+                                                  IsChecked="{Binding Path=IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  ClickMode="Press">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition/>
+                                                        <ColumnDefinition Width="30"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.ColumnSpan="2" Background="Transparent"/>
+                                                    <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0 Z" 
+                                                          Fill="{StaticResource TextSecondary}" HorizontalAlignment="Center" 
+                                                          VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                    <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
+                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      Margin="16,0,30,0" VerticalAlignment="Center"
+                                                      HorizontalAlignment="Left"/>
+                                </Grid>
+                            </Border>
+                            <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Grid MinWidth="{TemplateBinding ActualWidth}" MaxHeight="200">
+                                    <Border Background="{StaticResource CardBackground}" BorderBrush="{StaticResource BorderColor}" 
+                                            BorderThickness="1" CornerRadius="8" Effect="{StaticResource SoftShadow}">
+                                        <ScrollViewer Margin="4,6,4,6" SnapsToDevicePixels="True">
+                                            <StackPanel IsItemsHost="True"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentPrimary}"/>
+                                <Setter TargetName="Border" Property="Effect" Value="{StaticResource GlowEffect}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                        <Setter Property="Padding" Value="16,10"/>
+                        <Setter Property="FontFamily" Value="Segoe UI"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="Border" Background="{TemplateBinding Background}" 
+                                            Padding="{TemplateBinding Padding}" CornerRadius="4" Margin="4,2">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Border" Property="Background" Value="{StaticResource AccentPrimary}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Border" Property="Background" Value="{StaticResource AccentPrimary}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <!-- Estilo para TextBox moderno -->
+        <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource SurfaceBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Border" Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentPrimary}"/>
+                                <Setter TargetName="Border" Property="Effect" Value="{StaticResource GlowEffect}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    
+    <Border Background="{StaticResource MainGradient}" CornerRadius="12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Barra de título premium -->
+            <Border Grid.Row="0" Background="{StaticResource DarkBackground}" CornerRadius="12,12,0,0" 
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0">
+                        <Border Width="8" Height="8" Background="{StaticResource AccentPrimary}" CornerRadius="4" 
+                                Margin="0,0,12,0" Effect="{StaticResource GlowEffect}"/>
+                        <TextBlock Text="Tessera" FontFamily="Segoe UI" FontSize="18" FontWeight="Light" 
+                                   Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                        <TextBlock Text="Launcher" FontFamily="Segoe UI" FontSize="18" FontWeight="SemiBold" 
+                                   Foreground="{StaticResource AccentPrimary}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,0">
+                        <Button Name="MinimizeButton" Content="⎯" Width="32" Height="32" 
+                                Background="Transparent" Foreground="{StaticResource TextMuted}" 
+                                BorderThickness="0" FontSize="14" Click="MinimizeButton_Click"
+                                Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource SurfaceBackground}"/>
+                                            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <Button Name="CloseButton" Content="✕" Width="32" Height="32" 
+                                Background="Transparent" Foreground="{StaticResource TextMuted}" 
+                                BorderThickness="0" FontSize="12" Click="CloseButton_Click"
+                                Margin="8,0,0,0" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource AccentSecondary}"/>
+                                            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            
+            <!-- Contenido principal -->
+            <Grid Grid.Row="1" Margin="24,20,24,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="420"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                
+                <!-- Panel de configuración -->
+                <Border Grid.Column="0" Background="{StaticResource CardBackground}" CornerRadius="12" 
+                        Effect="{StaticResource SoftShadow}" Margin="0,0,12,0">
+                    <StackPanel Margin="32,32,32,40">
+                        <!-- Header -->
+                        <Grid Margin="0,0,0,32">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Configuración" FontFamily="Segoe UI" FontSize="24" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}" Margin="0,0,0,4"/>
+                                <TextBlock Text="Configura tu experiencia de Minecraft" FontFamily="Segoe UI" FontSize="13" 
+                                           Foreground="{StaticResource TextSecondary}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Width="48" Height="48" Background="{StaticResource SurfaceBackground}" 
+                                    CornerRadius="12" BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                                <TextBlock Text="⚙️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        
+                        <!-- Tipo de Minecraft -->
+                        <StackPanel Margin="0,0,0,24">
+                            <TextBlock Text="Tipo de instalación" FontFamily="Segoe UI" FontSize="14" FontWeight="Medium"
+                                       Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="TypeComboBox" Style="{StaticResource ModernComboBoxStyle}">
+                                <ComboBoxItem Content="🎮 Vanilla Minecraft" IsSelected="True"/>
+                            </ComboBox>
+                        </StackPanel>
+                        
+                        <!-- Versión -->
+                        <StackPanel Margin="0,0,0,24">
+                            <TextBlock Text="Versión del juego" FontFamily="Segoe UI" FontSize="14" FontWeight="Medium"
+                                       Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="VersionComboBox" Style="{StaticResource ModernComboBoxStyle}">
+                                <ComboBoxItem Content="Cargando versiones..." IsSelected="True"/>
+                            </ComboBox>
+                        </StackPanel>
+                        
+                        <!-- Usuario -->
+                        <StackPanel Margin="0,0,0,24">
+                            <TextBlock Text="Nombre de usuario" FontFamily="Segoe UI" FontSize="14" FontWeight="Medium"
+                                       Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8"/>
+                            <TextBox x:Name="NicknameTextBox" Text="Steve" Style="{StaticResource ModernTextBoxStyle}"/>
+                        </StackPanel>
+                        
+                        <!-- Configuraciones avanzadas -->
+                        <Expander x:Name="AdvancedExpander" Header="⚙️ Configuración Avanzada" 
+                                  Foreground="{StaticResource TextSecondary}" FontSize="13" Margin="0,0,0,24">
+                            <Expander.Style>
+                                <Style TargetType="Expander">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                </Style>
+                            </Expander.Style>
+                            <StackPanel Margin="0,12,0,0">
+                                <!-- RAM Allocation -->
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Memoria RAM (GB)" FontFamily="Segoe UI" FontSize="12" 
+                                               Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                                    <Slider Grid.Column="1" x:Name="RamSlider" Width="120" Minimum="1" Maximum="8" Value="4" 
+                                            TickFrequency="1" IsSnapToTickEnabled="True"/>
+                                </Grid>
+                                
+                                <!-- Resolution -->
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Resolución del juego" FontFamily="Segoe UI" FontSize="12" 
+                                               Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Column="1" x:Name="ResolutionComboBox" Width="120" FontSize="11"
+                                              Style="{StaticResource ModernComboBoxStyle}" Height="32">
+                                        <ComboBoxItem Content="1920x1080" IsSelected="True"/>
+                                        <ComboBoxItem Content="1366x768"/>
+                                        <ComboBoxItem Content="1280x720"/>
+                                        <ComboBoxItem Content="Automático"/>
+                                    </ComboBox>
+                                </Grid>
+                                
+                                <!-- Options -->
+                                <CheckBox x:Name="FullscreenCheckBox" Content="Iniciar en pantalla completa" 
+                                          Foreground="{StaticResource TextPrimary}" FontSize="12" FontFamily="Segoe UI" 
+                                          Margin="0,0,0,8" IsChecked="True"/>
+                                <CheckBox x:Name="FastLaunchCheckBox" Content="Lanzamiento rápido (omitir verificaciones)" 
+                                          Foreground="{StaticResource TextSecondary}" FontSize="12" FontFamily="Segoe UI"/>
+                            </StackPanel>
+                        </Expander>
+                        
+                        <!-- Botones de acción -->
+                        <Grid Margin="0,24,0,0">
+                            <Button x:Name="LaunchButton" Content="▶ Jugar Ahora" 
+                                    Click="LaunchButton_Click" Style="{StaticResource PrimaryButtonStyle}"
+                                    FontSize="15" FontWeight="SemiBold"/>
+                        </Grid>
+                        
+                        <!-- Acciones rápidas -->
+                        <Grid Margin="0,16,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="📁" Style="{StaticResource SecondaryButtonStyle}" 
+                                    Width="40" Height="32" Padding="0" ToolTip="Abrir carpeta de Minecraft"
+                                    Click="OpenFolderButton_Click"/>
+                            <Button Grid.Column="2" Content="🔧" Style="{StaticResource SecondaryButtonStyle}" 
+                                    Width="40" Height="32" Padding="0" ToolTip="Configurar Java"/>
+                            <Button Grid.Column="4" Content="🌐" Style="{StaticResource SecondaryButtonStyle}" 
+                                    Width="40" Height="32" Padding="0" ToolTip="Sitio web oficial"/>
+                        </Grid>
+                        
+                        <!-- Footer info mejorado -->
+                        <Border Background="{StaticResource SurfaceBackground}" CornerRadius="8" 
+                                Padding="16,12" Margin="0,24,0,0">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="💡 Tessera Launcher" FontFamily="Segoe UI" FontSize="12" FontWeight="Medium"
+                                               Foreground="{StaticResource AccentPrimary}" Margin="0,0,0,2"/>
+                                    <TextBlock Text="Versión 2.1 • Launcher no oficial" FontFamily="Segoe UI" FontSize="10" 
+                                               Foreground="{StaticResource TextMuted}"/>
+                                </StackPanel>
+                                <TextBlock Text="🟢" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           ToolTip="Estado: Conectado"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Panel de información -->
+                <Border Grid.Column="1" Background="{StaticResource CardBackground}" CornerRadius="12" 
+                        Effect="{StaticResource SoftShadow}">
+                    <Grid Margin="32">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <!-- Header del panel -->
+                        <Grid Grid.Row="0" Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Estado del sistema" FontFamily="Segoe UI" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}" Margin="0,0,0,4"/>
+                                <TextBlock Text="Información y progreso en tiempo real" FontFamily="Segoe UI" FontSize="13" 
+                                           Foreground="{StaticResource TextSecondary}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Width="40" Height="40" Background="{StaticResource AccentPrimary}" 
+                                    CornerRadius="20" Effect="{StaticResource GlowEffect}">
+                                <TextBlock Text="📊" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        
+                        <!-- Contenido principal -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <!-- Vista de Minecraft -->
+                                <Border Background="{StaticResource SurfaceBackground}" CornerRadius="12" 
+                                        Padding="24" Margin="0,0,0,16" Height="160">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Width="80" Height="80" Background="{StaticResource AccentPrimary}" 
+                                                CornerRadius="12" Margin="0,0,20,0">
+                                            <TextBlock Text="🎮" FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Minecraft" FontFamily="Segoe UI" FontSize="18" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextPrimary}" Margin="0,0,0,4"/>
+                                            <TextBlock Text="Launcher personalizado para todas las versiones" 
+                                                       FontFamily="Segoe UI" FontSize="13" 
+                                                       Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"/>
+                                            <Border Background="{StaticResource AccentSuccess}" CornerRadius="12" 
+                                                    Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0">
+                                                <TextBlock Text="✓ Sistema listo" FontFamily="Segoe UI" FontSize="11" 
+                                                           Foreground="White" FontWeight="Medium"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                
+                                <!-- Información del sistema -->
+                                <Border Background="{StaticResource SurfaceBackground}" CornerRadius="12" 
+                                        Padding="20" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <TextBlock Text="🔧 Sistema" FontFamily="Segoe UI" FontSize="14" FontWeight="Medium"
+                                                   Foreground="{StaticResource AccentPrimary}" Margin="0,0,0,12"/>
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Java:" FontFamily="Segoe UI" FontSize="12" 
+                                                       Foreground="{StaticResource TextSecondary}" Margin="0,0,12,6"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="JavaStatusText" Text="Verificando..." 
+                                                       FontFamily="Segoe UI" FontSize="12" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,6"/>
+                                            
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Memoria:" FontFamily="Segoe UI" FontSize="12" 
+                                                       Foreground="{StaticResource TextSecondary}" Margin="0,0,12,6"/>
+                                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="MemoryStatusText" Text="4GB Disponible" 
+                                                       FontFamily="Segoe UI" FontSize="12" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,6"/>
+                                            
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Espacio:" FontFamily="Segoe UI" FontSize="12" 
+                                                       Foreground="{StaticResource TextSecondary}" Margin="0,0,12,0"/>
+                                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="StorageStatusText" Text="Suficiente" 
+                                                       FontFamily="Segoe UI" FontSize="12" Foreground="{StaticResource TextPrimary}"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <!-- Versiones instaladas con opciones -->
+                                <Border Background="{StaticResource SurfaceBackground}" CornerRadius="12" 
+                                        Padding="20" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,12">
+                                            <TextBlock Text="📦 Versiones instaladas" FontFamily="Segoe UI" FontSize="14" FontWeight="Medium"
+                                                       Foreground="{StaticResource AccentPrimary}" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button x:Name="RefreshVersionsButton" Content="🔄" 
+                                                        Style="{StaticResource SecondaryButtonStyle}" 
+                                                        Width="32" Height="32" Padding="0" Margin="0,0,8,0"
+                                                        ToolTip="Actualizar lista" Click="RefreshListButton_Click"/>
+                                                <Button x:Name="DeleteVersionButton" Content="🗑️" 
+                                                        Style="{StaticResource DangerButtonStyle}" 
+                                                        Width="32" Height="32" Padding="0"
+                                                        ToolTip="Eliminar versión seleccionada" Click="DeleteVersionButton_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Border Background="{StaticResource CardBackground}" CornerRadius="8" 
+                                                BorderBrush="{StaticResource BorderColor}" BorderThickness="1">
+                                            <ListBox x:Name="InstalledListBox" Background="Transparent" 
+                                                     Foreground="{StaticResource TextPrimary}" BorderThickness="0" 
+                                                     FontFamily="Segoe UI" FontSize="12" MaxHeight="120" Padding="8"
+                                                     ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                                        </Border>
+                                        <Button x:Name="LaunchSelectedButton" Content="▶ Lanzar seleccionada" 
+                                                Style="{StaticResource SecondaryButtonStyle}" Margin="0,12,0,0"
+                                                Click="LaunchInstalledButton_Click" FontSize="12"/>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <!-- Estadísticas del launcher -->
+                                <Border Background="{StaticResource SurfaceBackground}" CornerRadius="12" 
+                                        Padding="20" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <TextBlock Text="📈 Estadísticas" FontFamily="Segoe UI" FontSize="14" FontWeight="Medium"
+                                                   Foreground="{StaticResource AccentPrimary}" Margin="0,0,0,12"/>
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Versiones instaladas:" FontFamily="Segoe UI" FontSize="11" 
+                                                       Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="VersionCountText" Text="0" 
+                                                       FontFamily="Segoe UI" FontSize="11" Foreground="{StaticResource AccentSuccess}" FontWeight="Medium"/>
+                                            
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Tiempo total jugado:" FontFamily="Segoe UI" FontSize="11" 
+                                                       Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="PlayTimeText" Text="0h 0m" 
+                                                       FontFamily="Segoe UI" FontSize="11" Foreground="{StaticResource AccentPrimary}" FontWeight="Medium"/>
+                                            
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Último juego:" FontFamily="Segoe UI" FontSize="11" 
+                                                       Foreground="{StaticResource TextSecondary}"/>
+                                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="LastPlayedText" Text="Nunca" 
+                                                       FontFamily="Segoe UI" FontSize="11" Foreground="{StaticResource TextMuted}" FontWeight="Medium"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <!-- Noticias o consejos -->
+                                <Border Background="{StaticResource SurfaceBackground}" CornerRadius="12" 
+                                        Padding="20">
+                                    <StackPanel>
+                                        <TextBlock Text="💡 Consejo del día" FontFamily="Segoe UI" FontSize="14" FontWeight="Medium"
+                                                   Foreground="{StaticResource AccentPrimary}" Margin="0,0,0,8"/>
+                                        <TextBlock x:Name="TipText" Text="¿Sabías que puedes usar Ctrl+Shift+F3 para abrir el debug screen en Minecraft?" 
+                                                   FontFamily="Segoe UI" FontSize="11" Foreground="{StaticResource TextSecondary}" 
+                                                   TextWrapping="Wrap" LineHeight="16"/>
+                                        <Button Content="📰 Ver más consejos" Style="{StaticResource SecondaryButtonStyle}" 
+                                                Margin="0,12,0,0" FontSize="11" Padding="12,6" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                        
+                        <!-- Barra de progreso moderna -->
+                        <StackPanel Grid.Row="2" Margin="0,16,0,0">
+                            <Grid Margin="0,0,0,8">
+                                <TextBlock x:Name="StatusTextBlock" Text="Listo para jugar" FontFamily="Segoe UI" 
+                                           FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextPrimary}" 
+                                           HorizontalAlignment="Left"/>
+                                <TextBlock x:Name="ProgressPercentage" Text="100%" FontFamily="Segoe UI" 
+                                           FontSize="13" Foreground="{StaticResource TextSecondary}" 
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Border Background="{StaticResource SurfaceBackground}" CornerRadius="8" Height="6">
+                                <Border x:Name="ProgressContainer" CornerRadius="8">
+                                    <Rectangle x:Name="DownloadProgressBar" Fill="{StaticResource AccentGradient}" 
+                                               RadiusX="8" RadiusY="8" Width="0" HorizontalAlignment="Left"/>
+                                </Border>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
